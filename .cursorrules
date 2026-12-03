@@ -1,0 +1,1 @@
+Before every task, read and follow the root `AGENT_RULES.md`. Treat it as the canonical project development policy. Inspect existing code before editing, preserve unrelated functionality, run appropriate validation, and do not commit or push unless explicitly authorized.

@@ -9,6 +9,7 @@ class ProximityService {
   void startListening({
     required VoidCallback onQuickWave,
     required VoidCallback onLongHover,
+    bool Function()? isLockedGuard,
   }) {
     try {
       _proximitySubscription = ProximitySensor.events.listen(
@@ -19,6 +20,12 @@ class ProximityService {
           } else {
             _proximityTimer.stop();
             final duration = _proximityTimer.elapsedMilliseconds;
+            _proximityTimer.reset();
+
+            // Lock Guard: Ignore all proximity gestures when locked
+            if (isLockedGuard != null && isLockedGuard()) {
+              return;
+            }
 
             if (duration >= 1500) {
               onLongHover();
@@ -36,7 +43,14 @@ class ProximityService {
     }
   }
 
+  void cancelGesture() {
+    _proximityTimer.stop();
+    _proximityTimer.reset();
+  }
+
   void stopListening() {
+    _proximityTimer.stop();
+    _proximityTimer.reset();
     _proximitySubscription?.cancel();
     _proximitySubscription = null;
   }

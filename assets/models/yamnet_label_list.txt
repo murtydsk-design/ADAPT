@@ -1,0 +1,525 @@
+Speech
+Child speech, kid speaking
+Conversation
+Narration, monologue
+Babbling
+Speech synthesizer
+Shout
+Bellow
+Whoop
+Yell
+Children shouting
+Screaming
+Whispering
+Laughter
+Baby laughter
+Giggle
+Snicker, chuckle
+Guffaw
+Cackle
+Sigh
+Gasp
+Panting
+Snort
+Cough
+Throat clearing
+Sneeze
+Sniff
+Gargling
+Groan
+Grunt
+Yawn
+Moan
+Snicker
+Whimper
+Crying, sobbing
+Baby cry, infant cry
+Tears
+Humming
+Groan
+Sigh
+Whistling
+Weeping
+Blowing nose
+Cheering
+Applause
+Chatter
+Crowd
+Hubbub, speech noise, vocal murmur
+Applaus
+Clapping
+Chatter
+Boing
+Finger snapping
+Clapping
+Hands
+Footsteps
+Tap
+Squeak
+Patter
+Run
+Shuffle
+Walk, footsteps
+Chewing, mastication
+Biting
+Gargling
+Slurp
+Gasp
+Panting
+Snort
+Cough
+Throat clearing
+Sneeze
+Sniff
+Slap, smack
+Whack, thwack
+Smack
+Slam
+Click
+Clicking
+Toothbrush
+Sneeze
+Sniff
+Gargling
+Groan
+Grunt
+Yawn
+Moan
+Dog
+Bark
+Yip
+Howl
+Bow-wow
+Growling
+Whimper (dog)
+Cat
+Meow
+Purr
+Hiss
+Caterwaul
+Musical instrument
+Plucked string instrument
+Guitar
+Electric guitar
+Bass guitar
+Acoustic guitar
+Steel guitar, slide guitar
+Tapping (guitar technique)
+Strum
+Banjo
+Mandolin
+Zither
+Ukulele
+Keyboard (musical)
+Piano
+Electric piano
+Organ
+Electronic organ
+Synthesizer
+Sampler
+Harpsichord
+Percussion
+Drum kit
+Drum machine
+Snare drum
+Rimshot
+Drum roll
+Bass drum
+Timani
+Tamtam
+Cymbal
+Crash cymbal
+Hi-hat
+Sizzle cymbal
+Timpani
+Gong
+Tubular bells
+Glockenspiel
+Vibraphone
+Xylophone
+Marimba
+Maraca
+Gong
+Tambourine
+Rattle (percussion)
+Cowbell
+Castanets
+Gong
+Claves
+Castanets
+Triangle
+Brass instrument
+French horn
+Trumpet
+Trombone
+Tuba
+Cornet
+Bugle
+Saxophone
+Alto saxophone
+Soprano saxophone
+Tenor saxophone
+Baritone saxophone
+Woodwind instrument
+Flute
+Piccolo
+Oboe
+Clarinet
+Bassoon
+Bagpipes
+Didgeridoo
+Harmonica
+Accordion
+Violin, fiddle
+Viola
+Cello
+Double bass
+Harp
+String instrument
+Bow-drawn string instrument
+Siren
+Fire engine siren
+Police car siren
+Ambulance siren
+Civil defense siren
+Screaming siren
+Warning siren
+Alarm
+Smoke detector, smoke alarm
+Fire alarm
+Buzzer
+Beep, bleep
+Clock
+Tick
+Tick-tock
+Mechanism
+Gears
+Rachet
+Clockwork
+Pulse
+Train
+Train whistle
+Train horn
+Rail transport
+Locomotive
+Engine
+Engine starting
+Idling
+Acceleration, revving, Vroom
+Jet engine
+Propeller, airscrew
+Helicopter
+Motor vehicle (road)
+Car
+Car alarm
+Vehicle horn, car horn, honking
+Power windows
+Car passing by
+Traffic noise, roadway noise
+Skid
+Tire squeal
+Bicycle
+Skateboard
+Aircraft
+Aircraft engine
+Helicopter
+Watercraft
+Rowboat, canoe, kayak
+Motorboat, speedboat
+Ship
+Whistle
+Steam whistle
+Foghorn
+Fireworks
+Firecracker
+Gunshot, gunfire
+Machine gun
+Cap gun
+Explosion
+Boom
+Cannon
+Artillery fire
+Eruption
+Burst, pop
+Eruption
+Thunder
+Thunderstorm
+Rain
+Heavy rain
+Raindrop
+Rain on surface
+Stream
+Waterfall
+Ocean
+Waves, surf
+Wind
+Rustling leaves
+Wind noise (recording)
+Breeze
+Howl (wind)
+Whistling wind
+Fire
+Crackle
+Chirp, tweet
+Bird
+Bird vocalization, bird call, bird song
+Chirp, tweet
+Squawk
+Pigeon, dove
+Caw
+Crow
+Gull, seagull
+Bird flight, flapping wings
+Canary
+Night owl
+Owl
+Cock-a-doodle-do
+Rooster
+Hen
+Chicken, cluck
+Duck
+Goose
+Turkey
+Quack
+Giggle
+Screaming
+Insect
+Cricket
+Mosquito
+Fly, housefly
+Buzz
+Bee, wasp, hornet
+Frog
+Croak
+Snake
+Rattle
+Whale vocalization
+Dolphin
+Whale
+Animal
+Domestic animals, pets
+Livestock, farm animals
+Wild animals
+Roar
+Howl
+Growl
+Bark
+Yip
+Meow
+Purr
+Hiss
+Bleat
+Neigh
+Whinny
+Moo
+Cow
+Cattle, bovines
+Pig
+Oink
+Goat
+Bleat
+Sheep
+Crow
+Duck
+Goose
+Rooster
+Hen
+Turkey
+Horse
+Donkey, mule
+Camel
+Dog
+Cat
+Frog
+Insect
+Bee
+Cricket
+Fly
+Mosquito
+Door
+Doorbell
+Ding-dong
+Knock
+Tap
+Slam
+Door handle
+Lock
+Key
+Locksmith
+Glass
+Shatter
+Breaking
+Crushing
+Grinding
+Scraping
+Rubbing
+Squeak
+Rattle
+Clutter
+Crash
+Plop
+Splash
+Gurgle
+Bubble
+Boiling
+Pouring
+Drip
+Water
+Rain
+Stream
+Waterfall
+Ocean
+Waves
+Wind
+Fire
+Crackle
+Sparks
+Smoke
+Exhaust
+Electric shaver, electric razor
+Hair dryer
+Vacuum cleaner
+Dishwasher
+Washing machine
+Sewing machine
+Mechanical fan
+Air conditioner
+Handsaw
+Chainsaw
+Lawn mower
+Hammer
+Drill
+Tools
+Machine
+Engine
+Motor
+Pump
+Compressor
+Turbine
+Generator
+Transformer
+Electricity
+Electric motor
+Power tool
+Construction
+Building
+Excavator
+Bulldozer
+Jackhammer
+Crane
+Forklift
+Dump truck
+Truck
+Bus
+Van
+Motorcycle
+Moped
+Scooter
+Bicycle
+Skateboard
+Roller skates
+Skis
+Sled
+Sleigh
+Car
+Sedan
+Coupe
+Hatchback
+SUV
+Pickup truck
+Sports car
+Race car
+Tractor
+Trailer
+Caravan
+Boat
+Ship
+Ferry
+Submarine
+Airplane
+Jet
+Helicopter
+Rocket
+Spacecraft
+Satellite
+Radar
+Sonar
+Radio
+Television
+Telephone
+Ringtone
+Cell phone
+Telephone bell
+Dial tone
+Busy signal
+Keypad
+Computer keyboard
+Typewriter
+Printer
+Copier
+Fax
+Camera
+Shutter
+Flash
+Audio equipment
+Loudspeaker
+Microphone
+Headphones
+Radio receiver
+Tape recorder
+CD player
+MP3 player
+Turntable
+Amplifier
+Mixer
+Equalizer
+Effect
+Reverb
+Echo
+Delay
+Distortion
+Filter
+Synthesizer
+Sampler
+Sequencer
+MIDI
+Audio
+Sound
+Noise
+Acoustic
+Vibration
+Signal
+Frequency
+Pitch
+Volume
+Loudness
+Timbre
+Tone
+Harmonics
+Resonance
+Echo
+Reverb
+Ambience
+Background
+Environment
+Nature
+Urban
+Indoor
+Outdoor
+Emergency
+Safety
+Alert
+Warning
+Notification
+Message
+Speech
+Voice
+Language
+Communication
+Hearing
+Deaf
+Hard of hearing
+Accessibility
+Assistive
+UniAccess
+ADAPT

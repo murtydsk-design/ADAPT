@@ -1,6 +1,6 @@
 #!/bin/sh
 # This is a generated file; do not edit or check into version control.
-export "FLUTTER_ROOT=/Users/saikrishnamurty/development/flutter"
+export "FLUTTER_ROOT=/opt/homebrew/share/flutter"
 export "FLUTTER_APPLICATION_PATH=/Users/saikrishnamurty/Desktop/adapt_app"
 export "FLUTTER_FRAMEWORK_SWIFT_PACKAGE_PATH=/Users/saikrishnamurty/Desktop/adapt_app/ios/Flutter/ephemeral/Packages/.packages/FlutterFramework"
 export "COCOAPODS_PARALLEL_CODE_SIGN=true"

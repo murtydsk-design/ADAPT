@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/spatial_theme.dart';
 
 class StatusCard extends StatelessWidget {
   final String statusText;
@@ -15,16 +16,17 @@ class StatusCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       constraints: const BoxConstraints(
-        minHeight: 60,
+        minHeight: 56,
       ),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: activeColor.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(10),
+        color: activeColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: activeColor,
           width: 1.5,
         ),
+        boxShadow: SpatialColors.ambientShadow,
       ),
       child: Center(
         child: Text(
@@ -32,7 +34,8 @@ class StatusCard extends StatelessWidget {
           textAlign: TextAlign.center,
           style: const TextStyle(
             fontSize: 14,
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.bold,
+            color: SpatialColors.deepGreen,
           ),
         ),
       ),

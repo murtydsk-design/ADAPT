@@ -7,14 +7,17 @@ import '../core/services/camera_service.dart';
 import '../core/services/gemini_service.dart';
 import '../core/services/hardware_button_service.dart';
 import '../core/services/proximity_service.dart';
+import '../core/services/sound_detection_service.dart';
 import '../core/services/speech_service.dart';
 import '../core/services/torch_service.dart';
 import '../core/services/tts_service.dart';
+import '../core/theme/spatial_theme.dart';
 import '../features/motion/motion_controller.dart';
 import '../features/sight/sight_controller.dart';
 import '../features/sight/widgets/camera_preview_widget.dart';
 import '../features/sight/widgets/status_card.dart';
 import '../features/sound/sound_controller.dart';
+import '../features/sound/sound_dashboard_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -30,6 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late final CameraService _cameraService;
   late final TorchService _torchService;
   late final GeminiService _geminiService;
+  late final SoundDetectionService _soundDetectionService;
   late final HardwareButtonService _hardwareButtonService;
   late final ProximityService _proximityService;
 
@@ -40,6 +44,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   int _activeModeIndex = 0;
   final List<String> _modes = ["Sight Mode", "Sound Mode", "Motion Mode"];
+  final List<IconData> _modeIcons = [Icons.visibility_rounded, Icons.graphic_eq_rounded, Icons.pan_tool_rounded];
+  final List<String> _modeSubtitles = [
+    "Visual AI & Document Reader",
+    "Captions & Sound Alerts",
+    "Touchless Gesture Controls",
+  ];
+
   bool _isModeLocked = false;
   String _activeActionStatus = "Initializing...";
 
@@ -55,6 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _cameraService = CameraService();
     _torchService = TorchService();
     _geminiService = GeminiService();
+    _soundDetectionService = SoundDetectionService();
     _hardwareButtonService = HardwareButtonService();
     _proximityService = ProximityService();
 
@@ -65,7 +77,11 @@ class _HomeScreenState extends State<HomeScreen> {
       speechService: _speechService,
       ttsService: _ttsService,
     );
-    _soundController = SoundController();
+    _soundController = SoundController(
+      soundDetectionService: _soundDetectionService,
+      speechService: _speechService,
+      ttsService: _ttsService,
+    );
     _motionController = MotionController();
 
     _initializeApp();
@@ -93,6 +109,8 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         if (_isModeLocked && _activeModeIndex == 0) {
           _activeActionStatus = _sightController.activeActionStatus;
+        } else if (_isModeLocked && _activeModeIndex == 1) {
+          _activeActionStatus = _soundController.activeStatusText;
         }
       });
     }
@@ -105,7 +123,7 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _activeModeIndex = savedMode;
       _isModeLocked = false;
-      _activeActionStatus = "Navigation: ${_modes[_activeModeIndex]}";
+      _activeActionStatus = "Active Mode: ${_modes[_activeModeIndex]}";
     });
 
     _ttsService.speak(_modes[_activeModeIndex]);
@@ -118,16 +136,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _setupHardwareInteractions() {
     _proximityService.startListening(
+      isLockedGuard: () => _isModeLocked,
       onQuickWave: () {
         if (!_hardwareButtonService.isMediaVolumeUnlocked && !_isModeLocked) {
           _cycleToNextMode(triggeredByWave: true);
         }
       },
       onLongHover: () {
-        if (_hardwareButtonService.isMediaVolumeUnlocked) return;
-        if (_isModeLocked) {
-          _unlockMode();
-        } else {
+        if (!_hardwareButtonService.isMediaVolumeUnlocked && !_isModeLocked) {
           _lockMode();
         }
       },
@@ -164,12 +180,27 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _selectMode(int index) {
+    if (_isModeLocked || index == _activeModeIndex) return;
+
+    setState(() {
+      _activeModeIndex = index;
+      _activeActionStatus = "Selected: ${_modes[_activeModeIndex]}";
+    });
+
+    _saveState();
+    Vibration.vibrate(duration: 80);
+    _ttsService.speak(_modes[_activeModeIndex]);
+  }
+
   void _cycleToNextMode({required bool triggeredByWave}) {
+    if (_isModeLocked) return;
+
     setState(() {
       _activeModeIndex = (_activeModeIndex + 1) % _modes.length;
       _activeActionStatus = triggeredByWave
-          ? "Wave: ${_modes[_activeModeIndex]}"
-          : "Click: ${_modes[_activeModeIndex]}";
+          ? "Proximity Wave: ${_modes[_activeModeIndex]}"
+          : "Volume Button: ${_modes[_activeModeIndex]}";
     });
 
     _saveState();
@@ -179,6 +210,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _lockMode() async {
     if (_isModeLocked) return;
+
+    _proximityService.cancelGesture();
 
     setState(() {
       _isModeLocked = true;
@@ -192,11 +225,11 @@ class _HomeScreenState extends State<HomeScreen> {
         _activeActionStatus = _sightController.activeActionStatus;
       });
     } else if (_activeModeIndex == 1) {
-      _soundController.lock();
+      await _soundController.lock(onStateChanged: _updateState);
       setState(() {
-        _activeActionStatus = "Sound Mode Active (Locked)";
+        _activeActionStatus = _soundController.activeStatusText;
       });
-      _ttsService.speak("Sound mode locked. Listening.");
+      _ttsService.speak("Sound mode locked. Dashboard active.");
     } else if (_activeModeIndex == 2) {
       _motionController.lock();
       setState(() {
@@ -209,10 +242,12 @@ class _HomeScreenState extends State<HomeScreen> {
   void _unlockMode() async {
     if (!_isModeLocked) return;
 
+    _proximityService.cancelGesture();
+
     if (_activeModeIndex == 0) {
       await _sightController.unlockMode(onStateChanged: _updateState);
     } else if (_activeModeIndex == 1) {
-      _soundController.unlock();
+      await _soundController.unlock(onStateChanged: _updateState);
     } else if (_activeModeIndex == 2) {
       _motionController.unlock();
     }
@@ -239,31 +274,8 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         _activeActionStatus = _isModeLocked
             ? "${_modes[_activeModeIndex]} Active"
-            : "Navigation: ${_modes[_activeModeIndex]}";
+            : "Active Mode: ${_modes[_activeModeIndex]}";
       });
-    }
-  }
-
-  Color _getModeColor() {
-    if (_hardwareButtonService.isMediaVolumeUnlocked) {
-      return Colors.grey;
-    }
-
-    if (_sightController.isListeningSpeech) {
-      return Colors.deepOrange;
-    }
-
-    switch (_activeModeIndex) {
-      case 0:
-        return _sightController.isProcessingAi
-            ? Colors.deepPurple
-            : Colors.indigo;
-      case 1:
-        return Colors.teal;
-      case 2:
-        return Colors.deepOrange;
-      default:
-        return Colors.blue;
     }
   }
 
@@ -274,20 +286,120 @@ class _HomeScreenState extends State<HomeScreen> {
     _proximityService.stopListening();
     _hardwareButtonService.dispose();
     _cameraService.disposeCamera();
+    _soundController.dispose();
+    _soundDetectionService.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = _getModeColor();
-
     return Scaffold(
+      backgroundColor: SpatialColors.warmBackground,
       appBar: AppBar(
-        title: const Text('UniAccess Vision & Smart Reader'),
-        backgroundColor: activeColor,
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('ADAPT', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
+            Text('Adaptive Assistance & Physical Triggers', style: TextStyle(fontSize: 11, color: Colors.white70)),
+          ],
+        ),
+        backgroundColor: SpatialColors.deepGreen,
       ),
       body: Column(
         children: [
+          // Section 1: Top Floating Mode Workspace Selector
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+            color: Colors.white,
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    SpatialBadge(
+                      label: _isModeLocked
+                          ? "${_modes[_activeModeIndex].toUpperCase()} (LOCKED)"
+                          : _modes[_activeModeIndex].toUpperCase(),
+                      icon: _isModeLocked ? Icons.lock_rounded : Icons.lock_open_rounded,
+                      color: _isModeLocked ? SpatialColors.criticalRed : SpatialColors.mutedSage,
+                      textColor: _isModeLocked ? Colors.white : SpatialColors.deepGreen,
+                      borderColor: _isModeLocked ? null : SpatialColors.primaryGreen,
+                    ),
+                    AdaptButton(
+                      label: _isModeLocked ? "Unlock" : "Lock",
+                      icon: _isModeLocked ? Icons.lock_open_rounded : Icons.lock_rounded,
+                      style: _isModeLocked ? AdaptButtonStyle.destructive : AdaptButtonStyle.primary,
+                      height: 38,
+                      onPressed: () {
+                        if (_isModeLocked) {
+                          _unlockMode();
+                        } else {
+                          _lockMode();
+                        }
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+
+                // 3 Mode Workspace Selector Cards Row
+                Row(
+                  children: List.generate(_modes.length, (index) {
+                    final isSelected = index == _activeModeIndex;
+                    return Expanded(
+                      child: GestureDetector(
+                        onTap: () => _selectMode(index),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          margin: EdgeInsets.only(
+                            left: index == 0 ? 0 : 4,
+                            right: index == _modes.length - 1 ? 0 : 4,
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? (_isModeLocked ? Colors.red.shade50 : SpatialColors.mutedSage)
+                                : SpatialColors.warmBackground,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: isSelected
+                                  ? (_isModeLocked ? SpatialColors.criticalRed : SpatialColors.primaryGreen)
+                                  : SpatialColors.softBorder,
+                              width: isSelected ? 1.5 : 1.0,
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                _modeIcons[index],
+                                size: 20,
+                                color: isSelected
+                                    ? (_isModeLocked ? SpatialColors.criticalRed : SpatialColors.primaryGreen)
+                                    : SpatialColors.mutedText,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                _modes[index].split(' ')[0], // e.g. "Sight", "Sound", "Motion"
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                                  color: isSelected ? SpatialColors.deepGreen : SpatialColors.mutedText,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1, color: SpatialColors.softBorder),
+
+          // Section 2: Main Workspace Surface
           if (_isModeLocked &&
               _activeModeIndex == 0 &&
               _cameraService.controller != null &&
@@ -301,68 +413,115 @@ class _HomeScreenState extends State<HomeScreen> {
                 isTorchOn: _torchService.isTorchOn,
               ),
             )
+          else if (_activeModeIndex == 1)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: SoundDashboardScreen(
+                  soundController: _soundController,
+                ),
+              ),
+            )
           else
             Expanded(
               flex: 2,
-              child: Center(
-                child: Icon(
-                  _isModeLocked ? Icons.lock : Icons.lock_open,
-                  size: 80,
-                  color: activeColor,
+              child: Container(
+                margin: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: SpatialColors.softBorder),
+                  boxShadow: SpatialColors.ambientShadow,
+                ),
+                child: Center(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: _isModeLocked ? Colors.red.shade50 : SpatialColors.mutedSage,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            _modeIcons[_activeModeIndex],
+                            size: 36,
+                            color: _isModeLocked ? SpatialColors.criticalRed : SpatialColors.primaryGreen,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          _modes[_activeModeIndex],
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: SpatialColors.deepGreen,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _modeSubtitles[_activeModeIndex],
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 12, color: SpatialColors.mutedText),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
-          Expanded(
-            flex: 2,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    _hardwareButtonService.isMediaVolumeUnlocked
-                        ? "MEDIA VOLUME MODE"
-                        : (_isModeLocked
-                                ? "SIGHT: ${_sightController.currentToolName}"
-                                : _modes[_activeModeIndex])
-                            .toUpperCase(),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 19,
-                      fontWeight: FontWeight.bold,
-                      color: activeColor,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  StatusCard(
-                    statusText: _activeActionStatus,
-                    activeColor: activeColor,
-                  ),
-                  const SizedBox(height: 12),
-                  if (_isModeLocked && _activeModeIndex == 0)
-                    Text(
-                      _sightController.sightToolIndex == 1
-                          ? "• Live guidance on | Hold still when detected\n• Vol Down: Read full document | • Double Click: Unlock"
-                          : "• Click Vol Down: Scan Full Scene | • Hold Vol Down: Ask Follow-up\n• Vol Up: Switch Tool | • Double Click Vol Down: Unlock",
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.black87,
+
+          // Section 3: Bottom Floating Status Panel
+          if (_activeModeIndex != 1)
+            Expanded(
+              flex: 2,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 4.0),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _hardwareButtonService.isMediaVolumeUnlocked
+                            ? "MEDIA VOLUME OVERRIDE ACTIVE"
+                            : (_isModeLocked
+                                    ? (_activeModeIndex == 0
+                                        ? "SIGHT TOOL: ${_sightController.currentToolName}"
+                                        : "${_modes[_activeModeIndex]} (LOCKED)")
+                                    : "CURRENT MODE: ${_modes[_activeModeIndex]}")
+                                .toUpperCase(),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: _isModeLocked ? Colors.red.shade800 : SpatialColors.deepGreen,
+                        ),
                       ),
-                    )
-                  else
-                    const Text(
-                      "• Vol Up / Wave: Next Mode\n• Vol Down / Sensor Hover (≥1.5s): Lock Mode",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.black87,
+                      const SizedBox(height: 6),
+                      StatusCard(
+                        statusText: _activeActionStatus,
+                        activeColor: _isModeLocked ? SpatialColors.criticalRed : SpatialColors.primaryGreen,
                       ),
-                    ),
-                ],
+                      const SizedBox(height: 6),
+                      Text(
+                        _isModeLocked
+                            ? "Double click Volume Down or tap Unlock to return to mode navigation."
+                            : "Single Volume Up / Wave: Next Mode | Single Volume Down / Hold Hover: Lock Mode",
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: SpatialColors.mutedText,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

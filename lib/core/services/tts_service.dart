@@ -6,18 +6,26 @@ class TtsService {
   int _speakSessionId = 0;
 
   Future<void> init() async {
-    await _tts.setLanguage("en-US");
-    await _tts.setSpeechRate(0.5);
-    await _tts.setVolume(1.0);
-    await _tts.setPitch(1.0);
-    await _tts.awaitSpeakCompletion(true);
+    try {
+      await _tts.setLanguage("en-US");
+      await _tts.setSpeechRate(0.5);
+      await _tts.setVolume(1.0);
+      await _tts.setPitch(1.0);
+      await _tts.awaitSpeakCompletion(true);
+    } catch (e) {
+      debugPrint("TTS init platform exception: $e");
+    }
   }
 
   Future<void> speak(String text) async {
     _speakSessionId++;
     final currentSession = _speakSessionId;
 
-    await _tts.stop();
+    try {
+      await _tts.stop();
+    } catch (e) {
+      debugPrint("TTS stop platform exception: $e");
+    }
 
     final chunks = _splitTextIntoChunks(text);
     final int totalLength = chunks.fold<int>(0, (sum, c) => sum + c.length);
@@ -29,26 +37,40 @@ class TtsService {
     for (final chunk in chunks) {
       if (_speakSessionId != currentSession) return;
       if (chunk.isNotEmpty) {
-        await _tts.speak(chunk);
+        try {
+          await _tts.speak(chunk);
+        } catch (e) {
+          debugPrint("TTS speak platform exception: $e");
+        }
       }
     }
   }
 
   Future<void> stop() async {
     _speakSessionId++;
-    await _tts.stop();
+    try {
+      await _tts.stop();
+    } catch (e) {
+      debugPrint("TTS stop platform exception: $e");
+    }
   }
 
   Future<void> setRate(double rate) async {
-    await _tts.setSpeechRate(rate);
+    try {
+      await _tts.setSpeechRate(rate);
+    } catch (_) {}
   }
 
   Future<void> setPitch(double pitch) async {
-    await _tts.setPitch(pitch);
+    try {
+      await _tts.setPitch(pitch);
+    } catch (_) {}
   }
 
   Future<void> setVolume(double volume) async {
-    await _tts.setVolume(volume);
+    try {
+      await _tts.setVolume(volume);
+    } catch (_) {}
   }
 
   List<String> _splitTextIntoChunks(String text, {int maxChunkLength = 200}) {
